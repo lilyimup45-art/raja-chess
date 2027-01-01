@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17120f"><title>Royal Chess — The King's Arena</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="brand"><div class="crown">♛</div><div><h1>ROYAL CHESS</h1><p>THE KING'S ARENA</p></div></header>
+<main class="layout">
+<section class="game panel">
+ <div class="bar"><span id="blackLabel">♚ BLACK</span><span id="turn">WHITE TO MOVE</span></div>
+ <div class="board-frame"><div id="board" aria-label="Papan catur"></div></div>
+ <div class="bar lower"><span>♔ WHITE</span><span id="modeLabel">DUEL MODE</span></div>
+ <div class="status" id="status">Pilih bidak untuk memulai.</div>
+ <div class="promotion" id="promo"><button data-p="q">♕ Queen</button><button data-p="r">♖ Rook</button><button data-p="b">♗ Bishop</button><button data-p="n">♘ Knight</button></div>
+ <div class="controls"><button id="undo">↶ Undo</button><button id="flip">⇅ Balik papan</button><button id="restart">⟲ Restart</button></div>
+</section>
+<aside class="side">
+ <section class="panel king-panel">
+  <div class="king-heading"><span>THE OPPONENT</span><span class="crown-small">♛</span></div>
+  <div class="king-stage" id="kingStage">
+   <img src="assets/king-portrait.png" alt="Raja catur" class="king-image">
+   <div class="mouth" id="mouth"></div>
+   <div class="speech" id="speech" aria-live="polite">"Berani menantangku di arena ini?"</div>
+   <div class="talking" id="talking">THE KING IS WATCHING</div>
+  </div>
+  <div class="king-name">KING BLACKTHRONE</div>
+  <div class="king-subtitle" id="kingSubtitle">Penguasa papan catur</div>
+ </section>
+ <section class="panel">
+  <div class="modes"><button id="two" class="active">1 HP · 2 PEMAIN</button><button id="ai">LAWAN RAJA AI</button></div>
+  <div class="difficulty"><label for="level">KEKUATAN RAJA</label><select id="level"><option value="1">Pemula</option><option value="2" selected>Kesatria</option><option value="3">Penguasa</option></select></div>
+  <div class="history-title">CHRONICLE OF BATTLES</div><div id="moves" class="moves">Belum ada langkah.</div>
+  <p class="hint">Mode dua pemain: oper perangkat setiap giliran. Mode AI: hadapi sang Raja.</p>
+ </section>
+</aside>
+</main>
+<footer>RULE THE BOARD · CLAIM THE CROWN</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.min.js"></script><script src="app.js"></script>
+</body></html>
