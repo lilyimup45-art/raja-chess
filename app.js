@@ -1,48 +1,512 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const stage=document.querySelector('#stage'), statusEl=document.querySelector('#status'), turnEl=document.querySelector('#turnLabel'), lineEl=document.querySelector('#kingLine');
-const game=new Chess(); let mode='ai', flipped=false, selected=null, legal=[], busy=false, thinking=false;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x11131b); scene.fog=new THREE.Fog(0x11131b,15,28);
-const camera=new THREE.PerspectiveCamera(37,1,.1,100); camera.position.set(8.8,10.8,10.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25; stage.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.07; controls.minDistance=8; controls.maxDistance=19; controls.maxPolarAngle=Math.PI*.47; controls.target.set(0,0,0);
-scene.add(new THREE.HemisphereLight(0xc8d7ff,0x332516,2.0)); const key=new THREE.DirectionalLight(0xffe0a1,3.4); key.position.set(-5,11,6); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;scene.add(key); const rim=new THREE.PointLight(0x718dff,38,20);rim.position.set(5,6,-5);scene.add(rim);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(15,64),new THREE.MeshStandardMaterial({color:0x151721,roughness:.82}));floor.rotation.x=-Math.PI/2;floor.position.y=-.65;floor.receiveShadow=true;scene.add(floor);
-const board=new THREE.Group();scene.add(board);const squares=[];const pieceGroup=new THREE.Group();scene.add(pieceGroup);const highlights=new THREE.Group();scene.add(highlights);
-const matGold=new THREE.MeshPhysicalMaterial({color:0xe4b64f,metalness:.88,roughness:.2,clearcoat:1,clearcoatRoughness:.12});const matBlack=new THREE.MeshPhysicalMaterial({color:0x171b24,metalness:.85,roughness:.23,clearcoat:1,clearcoatRoughness:.12});const trimGold=new THREE.MeshStandardMaterial({color:0xffd778,metalness:.8,roughness:.22});
-const squareLight=new THREE.MeshStandardMaterial({color:0xd6c5a2,roughness:.38,metalness:.12});const squareDark=new THREE.MeshStandardMaterial({color:0x38313a,roughness:.35,metalness:.18});
-const coords=(file,rank)=>({x:file-3.5,z:3.5-rank}); const keyOf=(f,r)=>String.fromCharCode(97+f)+(r+1); const posOf=s=>({f:s.charCodeAt(0)-97,r:Number(s[1])-1});
-function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-box(8.35,.38,8.35,new THREE.MeshStandardMaterial({color:0x211a18,metalness:.45,roughness:.3}),0,-.28,0,board);box(8.5,.08,8.5,trimGold,0,-.48,0,board);
-for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=coords(f,r);const m=new THREE.Mesh(new THREE.BoxGeometry(.99,.12,.99),(f+r)%2?squareDark:squareLight);m.position.set(p.x,-.03,p.z);m.receiveShadow=true;board.add(m);squares.push({mesh:m,f,r});}
-// Decorative corner studs
-for(const x of [-4.12,4.12])for(const z of [-4.12,4.12]){const stud=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),trimGold);stud.position.set(x,-.2,z);board.add(stud)}
-function lathe(points,mat,parent,y=0){const geo=new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0],p[1])),32);const m=new THREE.Mesh(geo,mat);m.position.y=y;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function makePiece(type,color){const g=new THREE.Group(),mat=color==='w'?matGold:matBlack;lathe([[0,0],[.27,0],[.31,.07],[.29,.13],[.2,.17],[.18,.22],[.22,.28],[.2,.34]],mat,g,.06);lathe([[.2,.31],[.17,.39],[.12,.47],[.1,.53],[.14,.57],[.18,.62],[.16,.67],[0,.69]],mat,g,.06);
- if(type==='p'){const h=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),mat);h.position.y=.88;g.add(h)}
- if(type==='r'){lathe([[.17,.5],[.23,.57],[.24,.68],[.2,.72],[0,.72]],mat,g,.06);for(let i=0;i<6;i++){const a=i*Math.PI/3;box(.13,.16,.13,mat,Math.cos(a)*.17,.87+0,Math.sin(a)*.17,g)}}
- if(type==='n'){const neck=box(.18,.42,.18,mat,0,.83,.02,g);neck.rotation.z=-.35;const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),mat);head.position.set(.02,1.08,-.02);head.scale.set(.8,1.2,1.25);g.add(head);const snout=box(.16,.12,.25,mat,.02,1.02,-.19,g);snout.rotation.x=-.15;const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.2,12),mat);ear.position.set(.04,1.27,-.04);g.add(ear)}
- if(type==='b'){const ball=new THREE.Mesh(new THREE.SphereGeometry(.17,24,20),mat);ball.position.y=.91;g.add(ball);const slit=box(.045,.26,.06,trimGold,0,.91,.16,g);slit.rotation.z=.35}
- if(type==='q'){lathe([[.14,.62],[.2,.72],[.2,.8],[.12,.84],[0,.84]],mat,g,.06);for(let i=0;i<8;i++){let a=i*Math.PI/4;const gem=new THREE.Mesh(new THREE.SphereGeometry(.075,14,12),trimGold);gem.position.set(Math.cos(a)*.17,.98,Math.sin(a)*.17);g.add(gem)}}
- if(type==='k'){lathe([[.14,.62],[.2,.72],[.2,.82],[.12,.86],[0,.86]],mat,g,.06);box(.1,.36,.1,trimGold,0,1.15,0,g);box(.3,.1,.1,trimGold,0,1.19,0,g)}
- return g}
-function clearGroup(g){while(g.children.length){const o=g.children.pop();o.parent=null;}}
-const meshes=new Map();function renderPieces(){clearGroup(pieceGroup);meshes.clear();const b=game.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p)continue;const sq=keyOf(f,7-r);const model=makePiece(p.type,p.color);const c=coords(f,7-r);model.position.set(c.x,.05,c.z);model.userData={square:sq};pieceGroup.add(model);meshes.set(sq,model)}}
-function squareHighlight(sq,kind){const p=posOf(sq),c=coords(p.f,p.r);const m=new THREE.Mesh(new THREE.CircleGeometry(kind==='selected'?.31:.17,24),new THREE.MeshBasicMaterial({color:kind==='selected'?0xffd45c:0x4ee0a0,transparent:true,opacity:.75,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(c.x,.09,c.z);highlights.add(m)}
-function showHighlights(){clearGroup(highlights);if(selected)squareHighlight(selected,'selected');legal.forEach(m=>squareHighlight(m.to,'move'))}
-function sync(){renderPieces();showHighlights();turnEl.textContent=game.turn()==='w'?'Giliran putih':'Giliran hitam';if(game.isCheckmate()){statusEl.textContent='Skakmat! '+(game.turn()==='w'?'Hitam':'Putih')+' menang.';lineEl.textContent='Skakmat! Pertandingan selesai.'}else if(game.isDraw()){statusEl.textContent='Remis! Pertandingan berakhir seri.';lineEl.textContent='Hasil seri. Kita coba lagi.'}else if(game.isCheck()){statusEl.textContent='Skak! Raja sedang terancam.';lineEl.textContent='Awas! Rajamu sedang dalam bahaya!'}else{statusEl.textContent=game.turn()==='w'?'Pilih salah satu bidak putih.':(mode==='ai'?'AI sedang berpikir atau giliran hitam.':'Pilih bidak hitam.')}}
-function say(text){lineEl.textContent=text}
-function reset(){game.reset();selected=null;legal=[];busy=false;thinking=false;sync();say('Papan baru. Jangan sampai rajamu tumbang!')}
-function choose(sq){if(busy||thinking||game.isGameOver())return;const piece=game.get(sq);if(selected){const move=legal.find(m=>m.to===sq);if(move){try{game.move({from:selected,to:sq,promotion:'q'});selected=null;legal=[];sync();if(game.isGameOver())return;if(mode==='ai'&&game.turn()==='b')aiMove();else say('Langkah bagus. Giliran berikutnya!');return}catch(e){}}}
- if(piece&&piece.color===game.turn()&&(mode==='two'||piece.color==='w')){selected=sq;legal=game.moves({square:sq,verbose:true});showHighlights();statusEl.textContent=legal.length?'Pilih kotak tujuan.':'Bidak ini tidak punya langkah legal.'}else{selected=null;legal=[];showHighlights()}}
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();function onPointer(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pieceGroup.children,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==pieceGroup)o=o.parent;if(o.userData.square){choose(o.userData.square);return}}const sh=raycaster.intersectObjects(squares.map(s=>s.mesh));if(sh.length){const s=squares.find(s=>s.mesh===sh[0].object);if(s)choose(keyOf(s.f,s.r))}}
-renderer.domElement.addEventListener('pointerup',onPointer);
-const values={p:100,n:320,b:330,r:500,q:900,k:20000};function evaluate(){if(game.isCheckmate())return game.turn()==='w'?-99999:99999;let score=0;for(const row of game.board())for(const p of row)if(p)score+=(p.color==='b'?1:-1)*values[p.type];return score}
-function minimax(depth,alpha,beta,maximizing){if(depth===0||game.isGameOver())return evaluate();const moves=game.moves({verbose:true});if(maximizing){let best=-Infinity;for(const m of moves){game.move(m);best=Math.max(best,minimax(depth-1,alpha,beta,false));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of moves){game.move(m);best=Math.min(best,minimax(depth-1,alpha,beta,true));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break}return best}}
-function aiMove(){if(game.isGameOver())return;thinking=true;busy=true;statusEl.textContent='Raja sedang menghitung langkah...';say('Hmm... jangan kira aku akan membiarkanmu menang!');setTimeout(()=>{const depth=Number(document.querySelector('#difficulty').value);const moves=game.moves({verbose:true});let best=-Infinity,chosen=moves[Math.floor(Math.random()*moves.length)];for(const m of moves){game.move(m);const score=minimax(depth-1,-Infinity,Infinity,false);game.undo();if(score>best){best=score;chosen=m}}game.move(chosen);thinking=false;busy=false;selected=null;legal=[];sync();say(game.isCheck()?'Skak! Itu peringatan dariku.':'Giliranmu. Coba kalahkan aku kalau bisa!')},180)}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
-function orient(){const v=flipped?new THREE.Vector3(-8.8,10.8,-10.8):new THREE.Vector3(8.8,10.8,10.8);camera.position.copy(v);controls.target.set(0,0,0);controls.update()}
-document.querySelector('#aiMode').onclick=()=>{mode='ai';document.querySelector('#aiMode').classList.add('active');document.querySelector('#twoMode').classList.remove('active');reset()};document.querySelector('#twoMode').onclick=()=>{mode='two';document.querySelector('#twoMode').classList.add('active');document.querySelector('#aiMode').classList.remove('active');reset();say('Mode dua pemain aktif. Silakan mulai!')};document.querySelector('#resetBtn').onclick=reset;document.querySelector('#undoBtn').onclick=()=>{if(game.history().length){game.undo();if(mode==='ai'&&game.turn()==='b'&&game.history().length)game.undo();selected=null;legal=[];sync();say('Langkah terakhir dibatalkan.')}};document.querySelector('#flipBtn').onclick=()=>{flipped=!flipped;orient()};document.querySelector('#viewBtn').onclick=()=>{flipped=false;orient()};
-reset();
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+/* =========================
+   ROYAL CHESS ENGINE
+========================= */
+
+const game = new Chess();
+
+const boardElement = document.getElementById("chessboard");
+const turnIndicator = document.getElementById("turnIndicator");
+const dialogue = document.getElementById("kingDialogue");
+const mouth = document.getElementById("kingMouth");
+
+const gameMode = document.getElementById("gameMode");
+const difficulty = document.getElementById("difficulty");
+
+let selectedSquare = null;
+let legalMoves = [];
+let flipped = false;
+let thinking = false;
+let lastMove = null;
+
+const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+const symbols = {
+  wk: "♔",
+  wq: "♕",
+  wr: "♖",
+  wb: "♗",
+  wn: "♘",
+  wp: "♙",
+
+  bk: "♚",
+  bq: "♛",
+  br: "♜",
+  bb: "♝",
+  bn: "♞",
+  bp: "♟"
+};
+
+/* =========================
+   KING DIALOGUE
+========================= */
+
+function kingSpeak(message) {
+  dialogue.textContent = message;
+
+  mouth.classList.add("talking");
+
+  clearTimeout(kingSpeak.timer);
+
+  kingSpeak.timer = setTimeout(() => {
+    mouth.classList.remove("talking");
+  }, Math.min(4500, message.length * 65));
+}
+
+function randomKingMessage() {
+  const messages = [
+    "Jangan remehkan kekuatan seorang raja!",
+    "Hmm... langkah yang menarik.",
+    "Kau harus berpikir lebih jauh!",
+    "Papan ini adalah wilayah kekuasaanku!",
+    "Berani sekali kau menantangku!",
+    "Mari kita lihat kemampuanmu."
+  ];
+
+  return messages[Math.floor(Math.random() * messages.length)];
+}
+
+/* =========================
+   DRAW CHESSBOARD
+========================= */
+
+function renderBoard() {
+  boardElement.innerHTML = "";
+
+  const ranks = flipped
+    ? [1, 2, 3, 4, 5, 6, 7, 8]
+    : [8, 7, 6, 5, 4, 3, 2, 1];
+
+  const columns = flipped
+    ? [...files].reverse()
+    : files;
+
+  for (let rank of ranks) {
+    for (let file of columns) {
+      const squareName = file + rank;
+      const square = document.createElement("div");
+
+      const fileIndex = files.indexOf(file);
+      const isLight = (fileIndex + rank) % 2 === 0;
+
+      square.className = "square " +
+        (isLight ? "light" : "dark");
+
+      square.dataset.square = squareName;
+
+      if (
+        lastMove &&
+        (lastMove.from === squareName ||
+         lastMove.to === squareName)
+      ) {
+        square.classList.add("last-move");
+      }
+
+      if (selectedSquare === squareName) {
+        square.classList.add("selected");
+      }
+
+      const piece = game.get(squareName);
+
+      if (piece) {
+        const pieceElement = document.createElement("span");
+
+        pieceElement.className =
+          "piece " +
+          (piece.color === "w" ? "white" : "black");
+
+        pieceElement.textContent =
+          symbols[piece.color + piece.type];
+
+        square.appendChild(pieceElement);
+      }
+
+      const moveHere = legalMoves.find(
+        move => move.to === squareName
+      );
+
+      if (moveHere) {
+        square.classList.add(
+          moveHere.captured
+            ? "legal-capture"
+            : "legal-move"
+        );
+      }
+
+      square.addEventListener("click", () => {
+        handleSquareClick(squareName);
+      });
+
+      boardElement.appendChild(square);
+    }
+  }
+
+  updateTurn();
+}
+
+/* =========================
+   TURN DISPLAY
+========================= */
+
+function updateTurn() {
+  if (game.isCheckmate()) {
+    turnIndicator.textContent = "Skakmat!";
+    return;
+  }
+
+  if (game.isDraw()) {
+    turnIndicator.textContent = "Pertandingan seri";
+    return;
+  }
+
+  turnIndicator.textContent =
+    game.turn() === "w"
+      ? "Giliran emas"
+      : "Giliran hitam";
+
+  if (game.isCheck()) {
+    turnIndicator.textContent += " — SKAK!";
+  }
+}
+
+/* =========================
+   SQUARE SELECTION
+========================= */
+
+function handleSquareClick(squareName) {
+  if (thinking || game.isGameOver()) return;
+
+  if (
+    gameMode.value === "ai" &&
+    game.turn() === "b"
+  ) {
+    return;
+  }
+
+  const piece = game.get(squareName);
+
+  if (selectedSquare) {
+    const chosenMove = legalMoves.find(
+      move => move.to === squareName
+    );
+
+    if (chosenMove) {
+      makeMove(chosenMove);
+      return;
+    }
+  }
+
+  if (piece && piece.color === game.turn()) {
+    selectedSquare = squareName;
+
+    legalMoves = game.moves({
+      square: squareName,
+      verbose: true
+    });
+
+    renderBoard();
+    return;
+  }
+
+  selectedSquare = null;
+  legalMoves = [];
+  renderBoard();
+}
+
+/* =========================
+   MAKE MOVE
+========================= */
+
+function makeMove(move) {
+  try {
+    const result = game.move({
+      from: move.from,
+      to: move.to,
+      promotion: "q"
+    });
+
+    if (!result) return;
+
+    lastMove = {
+      from: result.from,
+      to: result.to
+    };
+
+    selectedSquare = null;
+    legalMoves = [];
+
+    renderBoard();
+
+    if (game.isCheckmate()) {
+      kingSpeak("SKAKMAT! Pertandingan telah berakhir!");
+      return;
+    }
+
+    if (game.isDraw()) {
+      kingSpeak("Pertandingan berakhir seri.");
+      return;
+    }
+
+    if (result.color === "w") {
+      kingSpeak(randomKingMessage());
+    } else {
+      kingSpeak("Aku sudah melangkah. Giliranmu!");
+    }
+
+    if (game.isCheck()) {
+      kingSpeak("SKAK! Rajamu sedang terancam!");
+    }
+
+    if (
+      gameMode.value === "ai" &&
+      game.turn() === "b"
+    ) {
+      setTimeout(makeAIMove, 500);
+    }
+
+  } catch (error) {
+    console.error("Move error:", error);
+  }
+}
+
+/* =========================
+   AI EVALUATION
+========================= */
+
+const pieceValues = {
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 20000
+};
+
+function evaluatePosition(position) {
+  let score = 0;
+
+  const board = position.board();
+
+  for (const row of board) {
+    for (const piece of row) {
+      if (!piece) continue;
+
+      const value = pieceValues[piece.type];
+
+      score += piece.color === "b"
+        ? value
+        : -value;
+    }
+  }
+
+  return score;
+}
+
+function minimax(position, depth, alpha, beta) {
+  if (depth === 0 || position.isGameOver()) {
+    if (position.isCheckmate()) {
+      return position.turn() === "b"
+        ? -100000 - depth
+        : 100000 + depth;
+    }
+
+    return evaluatePosition(position);
+  }
+
+  const maximizing = position.turn() === "b";
+
+  let bestScore = maximizing
+    ? -Infinity
+    : Infinity;
+
+  const moves = position.moves({ verbose: true });
+
+  for (const move of moves) {
+    const copy = new Chess(position.fen());
+
+    copy.move({
+      from: move.from,
+      to: move.to,
+      promotion: "q"
+    });
+
+    const score = minimax(
+      copy,
+      depth - 1,
+      alpha,
+      beta
+    );
+
+    if (maximizing) {
+      bestScore = Math.max(bestScore, score);
+      alpha = Math.max(alpha, bestScore);
+    } else {
+      bestScore = Math.min(bestScore, score);
+      beta = Math.min(beta, bestScore);
+    }
+
+    if (beta <= alpha) break;
+  }
+
+  return bestScore;
+}
+
+/* =========================
+   AI MOVE
+========================= */
+
+function makeAIMove() {
+  if (
+    game.isGameOver() ||
+    game.turn() !== "b"
+  ) {
+    return;
+  }
+
+  thinking = true;
+  kingSpeak("Hmm... biarkan aku berpikir.");
+
+  const moves = game.moves({ verbose: true });
+
+  if (!moves.length) {
+    thinking = false;
+    return;
+  }
+
+  const level = difficulty.value;
+
+  let chosenMove;
+
+  if (level === "easy") {
+    chosenMove =
+      moves[Math.floor(Math.random() * moves.length)];
+
+  } else {
+    const depth = level === "hard" ? 2 : 1;
+
+    let bestScore = -Infinity;
+    const candidates = [];
+
+    for (const move of moves) {
+      const copy = new Chess(game.fen());
+
+      copy.move({
+        from: move.from,
+        to: move.to,
+        promotion: "q"
+      });
+
+      const score = minimax(
+        copy,
+        depth,
+        -Infinity,
+        Infinity
+      );
+
+      if (score > bestScore) {
+        bestScore = score;
+        candidates.length = 0;
+        candidates.push(move);
+      } else if (score === bestScore) {
+        candidates.push(move);
+      }
+    }
+
+    chosenMove =
+      candidates[
+        Math.floor(Math.random() * candidates.length)
+      ];
+  }
+
+  thinking = false;
+
+  if (chosenMove) {
+    makeMove(chosenMove);
+  }
+}
+
+/* =========================
+   NEW GAME
+========================= */
+
+function newGame() {
+  game.reset();
+
+  selectedSquare = null;
+  legalMoves = [];
+  lastMove = null;
+  thinking = false;
+
+  renderBoard();
+
+  kingSpeak("Pertandingan baru dimulai. Bersiaplah!");
+}
+
+/* =========================
+   UNDO
+========================= */
+
+function undoMove() {
+  if (thinking) return;
+
+  if (game.history().length === 0) return;
+
+  game.undo();
+
+  if (
+    gameMode.value === "ai" &&
+    game.turn() === "b" &&
+    game.history().length > 0
+  ) {
+    game.undo();
+  }
+
+  selectedSquare = null;
+  legalMoves = [];
+
+  const history = game.history({ verbose: true });
+  const previous = history[history.length - 1];
+
+  lastMove = previous
+    ? { from: previous.from, to: previous.to }
+    : null;
+
+  renderBoard();
+
+  kingSpeak("Silakan pikirkan langkahmu kembali.");
+}
+
+/* =========================
+   BUTTON EVENTS
+========================= */
+
+document.getElementById("newGame")
+  .addEventListener("click", newGame);
+
+document.getElementById("startGame")
+  .addEventListener("click", newGame);
+
+document.getElementById("undoMove")
+  .addEventListener("click", undoMove);
+
+document.getElementById("flipBoard")
+  .addEventListener("click", () => {
+    flipped = !flipped;
+    renderBoard();
+  });
+
+gameMode.addEventListener("change", () => {
+  newGame();
+});
+
+/* =========================
+   START
+========================= */
+
+renderBoard();
+
+kingSpeak(
+  "Selamat datang di Royal Chess! Tantang aku jika berani."
+);
