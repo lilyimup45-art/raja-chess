@@ -1,40 +1,112 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta name="theme-color" content="#090b12" />
-  <title>Royal Chess 3D</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <main class="app">
-    <header class="topbar">
-      <div><div class="eyebrow">THE ROYAL ARENA</div><h1>ROYAL <span>CHESS</span> 3D</h1></div>
-      <div class="turn-pill" id="turnLabel">Giliran putih</div>
-    </header>
-    <section class="layout">
-      <div class="board-wrap">
-        <div id="stage" aria-label="Papan catur 3D"></div>
-        <div class="board-hint">Sentuh bidak lalu pilih kotak tujuan · Geser untuk memutar · Cubit untuk zoom</div>
-      </div>
-      <aside class="panel">
-        <div class="king-card">
-          <div class="crown">♛</div><div class="king-title">RAJA ARENA</div>
-          <p id="kingLine">Selamat datang. Buktikan kemampuanmu di papan ini!</p>
-        </div>
-        <div class="section-label">MODE PERMAINAN</div>
-        <div class="button-row"><button class="active" id="aiMode">Lawan AI</button><button id="twoMode">2 Pemain</button></div>
-        <div class="section-label">TINGKAT AI</div>
-        <select id="difficulty"><option value="1">Santai</option><option value="2" selected>Menengah</option><option value="3">Sulit</option></select>
-        <div class="section-label">KONTROL</div>
-        <div class="button-grid"><button id="undoBtn">↶ Undo</button><button id="flipBtn">⇅ Balik papan</button><button id="resetBtn" class="gold">Mulai ulang</button><button id="viewBtn">Reset kamera</button></div>
-        <div class="status" id="status">Pilih salah satu bidak putih.</div>
-        <div class="legend"><span><i class="dot gold-dot"></i> Emas · Putih</span><span><i class="dot black-dot"></i> Hitam</span></div>
-      </aside>
-    </section>
-    <footer>ROYAL CHESS 3D <span>•</span> Dibuat untuk arena catur</footer>
-  </main>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+
+  <title>Royal Chess</title>
+
+  <link rel="stylesheet" href="style.css">
+
   <script type="module" src="app.js"></script>
+</head>
+
+<body>
+
+  <div class="background-overlay"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>THE ROYAL ARENA</span>
+      <h1>ROYAL <b>CHESS</b></h1>
+    </div>
+
+    <div class="turn-indicator" id="turnIndicator">
+      Giliran putih
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <section class="game-section">
+
+      <div class="game-toolbar">
+        <h2>Papan Pertempuran</h2>
+        <button id="flipBoard">Balik papan</button>
+      </div>
+
+      <div class="board-frame">
+        <div id="chessboard" class="chessboard"></div>
+      </div>
+
+      <div class="game-controls">
+        <button id="newGame">Pertandingan Baru</button>
+        <button id="undoMove">Undo</button>
+      </div>
+
+    </section>
+
+    <aside class="king-section">
+
+      <div class="king-card">
+
+        <div class="king-image">
+          <img
+            src="assets/king-portrait.png"
+            alt="Raja Royal Chess"
+            id="kingImage"
+          >
+
+          <div class="king-mouth" id="kingMouth"></div>
+        </div>
+
+        <div class="king-dialogue">
+
+          <div class="king-title">
+            <span>♛</span>
+            RAJA ARENA
+          </div>
+
+          <p id="kingDialogue">
+            Selamat datang. Buktikan kemampuanmu di papan ini!
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="settings-card">
+
+        <h3>Pengaturan Pertandingan</h3>
+
+        <label for="gameMode">Mode permainan</label>
+
+        <select id="gameMode">
+          <option value="ai">Lawan AI</option>
+          <option value="pvp">Dua pemain</option>
+        </select>
+
+        <label for="difficulty">Kesulitan AI</label>
+
+        <select id="difficulty">
+          <option value="easy">Mudah</option>
+          <option value="medium">Sedang</option>
+          <option value="hard">Sulit</option>
+        </select>
+
+        <button id="startGame">Mulai Pertandingan</button>
+
+      </div>
+
+    </aside>
+
+  </main>
+
+  <footer>
+    ROYAL CHESS — RULE THE BOARD
+  </footer>
+
 </body>
 </html>
