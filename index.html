@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,15 +16,100 @@
   --panel:rgba(17,17,24,.94);
 }
 
-* { box-sizing:border-box; margin:0; padding:0; }
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
 
 body {
   min-height:100vh;
-  padding:16px;
   color:#eee8d9;
   background:#101014;
   font-family:Poppins,sans-serif;
 }
+
+/* HALAMAN PEMBUKA */
+
+#landing {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:30px 20px 12vh;
+
+  background:
+    linear-gradient(
+      to top,
+      #08080c 0%,
+      rgba(8,8,12,.25) 75%,
+      rgba(8,8,12,.2)
+    ),
+    url("./king.png") center 30% / cover no-repeat;
+}
+
+.landing-content {
+  width:100%;
+  text-align:center;
+}
+
+.landing-subtitle {
+  color:#f5dc91;
+  letter-spacing:5px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.landing-title {
+  font-family:Cinzel,serif;
+  font-size:clamp(38px,9vw,65px);
+  color:white;
+  margin:12px 0;
+}
+
+.landing-title span {
+  color:#d9b45b;
+}
+
+.landing-description {
+  color:#eee0c3;
+  font-size:13px;
+  margin-bottom:25px;
+}
+
+.enter-chess {
+  padding:15px 45px;
+  border-radius:30px;
+  border:1px solid #f5dc91;
+  font-size:17px;
+  letter-spacing:3px;
+  background:linear-gradient(135deg,#e3bd69,#765522);
+  color:white;
+  font-weight:bold;
+  box-shadow:0 8px 30px #0009;
+  cursor:pointer;
+}
+
+.enter-chess:active {
+  transform:scale(.95);
+}
+
+/* ANIMASI PEMBUKA */
+
+#landing.hide {
+  animation:fadeOut .5s forwards;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity:0;
+    visibility:hidden;
+  }
+}
+
+/* BACKGROUND PERMAINAN */
 
 .background {
   position:fixed;
@@ -53,9 +139,12 @@ body {
   background:radial-gradient(ellipse,transparent,rgba(0,0,0,.6));
 }
 
+/* HEADER */
+
 header {
   max-width:1100px;
   margin:0 auto 22px;
+  padding:16px 12px 0;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -74,7 +163,9 @@ h1 {
   font-size:clamp(22px,5vw,38px);
 }
 
-h1 span { color:var(--gold); }
+h1 span {
+  color:var(--gold);
+}
 
 #turn {
   padding:10px 15px;
@@ -86,9 +177,12 @@ h1 span { color:var(--gold); }
   white-space:nowrap;
 }
 
+/* LAYOUT */
+
 main {
   max-width:1100px;
   margin:auto;
+  padding:0 12px;
   display:grid;
   grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);
   gap:22px;
@@ -110,6 +204,8 @@ main {
   font-family:Cinzel,serif;
   font-size:17px;
 }
+
+/* PAPAN CATUR */
 
 .board-wrap {
   width:100%;
@@ -144,9 +240,17 @@ main {
   -webkit-tap-highlight-color:transparent;
 }
 
-.light { background:#eadbb7; }
-.dark { background:#76502f; }
-.square.selected { background:#d4ae4b; }
+.light {
+  background:#eadbb7;
+}
+
+.dark {
+  background:#76502f;
+}
+
+.square.selected {
+  background:#d4ae4b;
+}
 
 .square.last {
   box-shadow:inset 0 0 0 100px #eacb5950;
@@ -192,6 +296,8 @@ main {
   text-shadow:1px 3px 2px #000,0 4px 8px #0009;
 }
 
+/* TOMBOL */
+
 .controls {
   display:flex;
   flex-wrap:wrap;
@@ -199,7 +305,9 @@ main {
   margin-top:14px;
 }
 
-button,select { font:inherit; }
+button,select {
+  font:inherit;
+}
 
 button {
   padding:10px 13px;
@@ -210,13 +318,17 @@ button {
   cursor:pointer;
 }
 
-button:active { transform:scale(.97); }
+button:active {
+  transform:scale(.97);
+}
 
 button.primary {
   color:white;
   font-weight:700;
   background:linear-gradient(135deg,#b9954d,#765522);
 }
+
+/* PROFIL RAJA */
 
 .king-card {
   display:flex;
@@ -235,13 +347,14 @@ button.primary {
   overflow:hidden;
   border:2px solid #b99a52;
   border-radius:50%;
-  background:radial-gradient(circle,#55401d,#151515);
+  background:#17130e;
 }
 
-.king-icon svg {
+.king-icon img {
   width:100%;
   height:100%;
-  display:block;
+  object-fit:cover;
+  object-position:center 30%;
 }
 
 .king-name {
@@ -274,11 +387,15 @@ button.primary {
 }
 
 @keyframes talk {
-  from { height:2px; }
-  to { height:9px; }
+  from {height:2px;}
+  to {height:9px;}
 }
 
-.settings { margin-top:18px; }
+/* PENGATURAN */
+
+.settings {
+  margin-top:18px;
+}
 
 .settings label {
   display:block;
@@ -311,30 +428,73 @@ footer {
 }
 
 @media(max-width:750px) {
-  body { padding:12px; }
+  header {
+    margin-bottom:17px;
+  }
+
   main {
     grid-template-columns:minmax(0,1fr);
     gap:18px;
   }
-  header { margin-bottom:17px; }
+
   .brand small {
     font-size:9px;
     letter-spacing:2px;
   }
-  h1 { font-size:23px; }
+
+  h1 {
+    font-size:23px;
+  }
+
   #turn {
     padding:9px;
     font-size:10px;
   }
-  .panel { padding:12px; }
-  .piece { font-size:clamp(24px,8.5vw,48px); }
+
+  .panel {
+    padding:12px;
+  }
+
+  .piece {
+    font-size:clamp(24px,8.5vw,48px);
+  }
 }
 </style>
 </head>
 
 <body>
 
+<!-- HALAMAN PEMBUKA -->
+
+<section id="landing">
+
+  <div class="landing-content">
+
+    <div class="landing-subtitle">
+      THE ROYAL ARENA
+    </div>
+
+    <h1 class="landing-title">
+      ROYAL <span>CHESS</span>
+    </h1>
+
+    <p class="landing-description">
+      Welcome to the Royal Chess Kingdom
+    </p>
+
+    <button class="enter-chess" onclick="enterChess()">
+      ♛ CATUR
+    </button>
+
+  </div>
+
+</section>
+
 <div class="background"></div>
+
+<!-- HALAMAN PERMAINAN -->
+
+<div id="chess-area">
 
 <header>
   <div class="brand">
@@ -347,6 +507,7 @@ footer {
 <main>
 
 <section class="panel">
+
   <h2 class="section-title">Papan Pertempuran</h2>
 
   <div class="board-wrap">
@@ -358,6 +519,7 @@ footer {
     <button id="undo">Undo</button>
     <button id="restart">Pertandingan Baru</button>
   </div>
+
 </section>
 
 <aside class="panel">
@@ -365,29 +527,7 @@ footer {
   <div class="king-card">
 
     <div class="king-icon">
-      <!-- Ilustrasi raja tertanam langsung dalam HTML -->
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="goldKing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff1a9"/>
-            <stop offset="45%" stop-color="#d9b45b"/>
-            <stop offset="100%" stop-color="#77501a"/>
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="49" fill="#17130e"/>
-        <path d="M20 36 L12 14 L34 27 L50 5 L66 27 L88 14 L80 36 Z"
-          fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
-        <circle cx="12" cy="14" r="4" fill="#fff1a9"/>
-        <circle cx="50" cy="5" r="4" fill="#fff1a9"/>
-        <circle cx="88" cy="14" r="4" fill="#fff1a9"/>
-        <path d="M27 38 Q50 29 73 38 L70 59 Q50 76 30 59 Z"
-          fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
-        <path d="M32 44 Q50 38 68 44" fill="none" stroke="#72501c" stroke-width="2"/>
-        <path d="M35 49 L45 49 M55 49 L65 49" stroke="#281b0c" stroke-width="3" stroke-linecap="round"/>
-        <path d="M44 59 Q50 63 56 59" fill="none" stroke="#281b0c" stroke-width="2"/>
-        <path d="M25 67 L75 67 L82 83 L18 83 Z" fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
-        <path d="M15 85 L85 85 L90 95 L10 95 Z" fill="#b58a38" stroke="#f5dc91" stroke-width="2"/>
-      </svg>
+      <img src="./king.png" alt="Raja Arena">
     </div>
 
     <div>
@@ -399,6 +539,7 @@ footer {
   </div>
 
   <div class="settings">
+
     <h3 class="section-title">Pengaturan Pertandingan</h3>
 
     <label>Mode permainan</label>
@@ -414,17 +555,41 @@ footer {
       <option value="hard">Sulit</option>
     </select>
 
-    <button class="primary" id="start">Mulai Pertandingan</button>
+    <button class="primary" id="start">
+      Mulai Pertandingan
+    </button>
+
   </div>
 
 </aside>
+
 </main>
 
 <footer>ROYAL CHESS — RULE THE BOARD</footer>
 
+</div>
+
 <script type="module">
+
 import { Chess } from
 "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+/* HALAMAN PEMBUKA */
+
+window.enterChess = function() {
+
+  const landing = document.getElementById("landing");
+
+  landing.classList.add("hide");
+
+  setTimeout(() => {
+    landing.style.display = "none";
+    window.scrollTo(0,0);
+  },500);
+
+};
+
+/* GAME ENGINE */
 
 const game = new Chess();
 
@@ -447,26 +612,36 @@ let last = null;
 let busy = false;
 
 function speak(text) {
+
   message.textContent = text;
+
   mouth.classList.add("talking");
+
   clearTimeout(speak.timer);
+
   speak.timer = setTimeout(
     () => mouth.classList.remove("talking"),
     Math.min(3500,text.length*55)
   );
+
 }
 
 function render() {
+
   board.innerHTML = "";
 
   const ranks = flipped
     ? [1,2,3,4,5,6,7,8]
     : [8,7,6,5,4,3,2,1];
 
-  const columns = flipped ? [...files].reverse() : files;
+  const columns = flipped
+    ? [...files].reverse()
+    : files;
 
   for (const rank of ranks) {
+
     for (const file of columns) {
+
       const name = file + rank;
       const index = files.indexOf(file);
 
@@ -475,7 +650,9 @@ function render() {
       square.className = "square " +
         ((index + rank) % 2 === 0 ? "light" : "dark");
 
-      if (selected === name) square.classList.add("selected");
+      if (selected === name) {
+        square.classList.add("selected");
+      }
 
       if (last && (last.from === name || last.to === name)) {
         square.classList.add("last");
@@ -484,38 +661,58 @@ function render() {
       const piece = game.get(name);
 
       if (piece) {
+
         const span = document.createElement("span");
+
         span.className = "piece " +
           (piece.color === "w" ? "white-piece" : "black-piece");
+
         span.textContent = symbols[piece.color + piece.type];
+
         square.appendChild(span);
+
       }
 
       const hint = legal.find(m => m.to === name);
 
       if (hint) {
-        square.classList.add(hint.captured ? "capture" : "hint");
+        square.classList.add(
+          hint.captured ? "capture" : "hint"
+        );
       }
 
       square.addEventListener("click", () => choose(name));
+
       board.appendChild(square);
+
     }
+
   }
 
   if (game.isCheckmate()) {
+
     turn.textContent = "SKAKMAT";
+
   } else if (game.isDraw()) {
+
     turn.textContent = "SERI";
+
   } else {
+
     turn.textContent = game.turn() === "w"
       ? "Giliran emas"
       : "Giliran hitam";
 
-    if (game.isCheck()) turn.textContent += " — SKAK!";
+    if (game.isCheck()) {
+      turn.textContent += " — SKAK!";
+    }
+
   }
+
 }
 
 function choose(name) {
+
   if (busy || game.isGameOver()) return;
 
   if (
@@ -524,30 +721,40 @@ function choose(name) {
   ) return;
 
   if (selected) {
+
     const move = legal.find(m => m.to === name);
+
     if (move) {
       play(move);
       return;
     }
+
   }
 
   const piece = game.get(name);
 
   if (piece && piece.color === game.turn()) {
+
     selected = name;
+
     legal = game.moves({
       square:name,
       verbose:true
     });
+
   } else {
+
     selected = null;
     legal = [];
+
   }
 
   render();
+
 }
 
 function play(move) {
+
   const result = game.move({
     from:move.from,
     to:move.to,
@@ -556,69 +763,103 @@ function play(move) {
 
   if (!result) return;
 
-  last = {from:result.from,to:result.to};
+  last = {
+    from:result.from,
+    to:result.to
+  };
+
   selected = null;
   legal = [];
 
   render();
 
   if (game.isCheckmate()) {
+
     speak("SKAKMAT! Pertandingan telah berakhir!");
     return;
+
   }
 
   if (game.isDraw()) {
+
     speak("Pertandingan berakhir seri.");
     return;
+
   }
 
   if (game.isCheck()) {
+
     speak("SKAK! Rajamu sedang terancam!");
+
   } else {
+
     speak(result.color === "w"
       ? "Langkah yang menarik!"
       : "Aku sudah melangkah. Giliranmu!");
+
   }
 
   if (
     document.getElementById("mode").value === "ai" &&
     game.turn() === "b"
   ) {
+
     busy = true;
     setTimeout(aiMove,450);
+
   }
+
 }
 
 const values = {
-  p:100,n:320,b:330,r:500,q:900,k:20000
+  p:100,
+  n:320,
+  b:330,
+  r:500,
+  q:900,
+  k:20000
 };
 
 function evaluate(g) {
+
   let score = 0;
 
   for (const row of g.board()) {
+
     for (const p of row) {
+
       if (p) {
+
         score += (p.color === "b" ? 1 : -1) * values[p.type];
+
       }
+
     }
+
   }
 
   return score;
+
 }
 
 function minimax(g,depth,alpha,beta) {
+
   if (depth === 0 || g.isGameOver()) {
+
     if (g.isCheckmate()) {
       return g.turn() === "b" ? -100000 : 100000;
     }
+
     return evaluate(g);
+
   }
 
   const maximizing = g.turn() === "b";
+
   let best = maximizing ? -Infinity : Infinity;
 
   for (const m of g.moves({verbose:true})) {
+
     const copy = new Chess(g.fen());
 
     copy.move({
@@ -630,40 +871,57 @@ function minimax(g,depth,alpha,beta) {
     const score = minimax(copy,depth-1,alpha,beta);
 
     if (maximizing) {
+
       best = Math.max(best,score);
       alpha = Math.max(alpha,best);
+
     } else {
+
       best = Math.min(best,score);
       beta = Math.min(beta,best);
+
     }
 
     if (beta <= alpha) break;
+
   }
 
   return best;
+
 }
 
 function aiMove() {
+
   if (game.isGameOver() || game.turn() !== "b") {
+
     busy = false;
     return;
+
   }
 
   speak("Hmm... aku sedang berpikir.");
 
   const moves = game.moves({verbose:true});
+
   const level = document.getElementById("level").value;
 
   let chosen;
 
   if (level === "easy") {
-    chosen = moves[Math.floor(Math.random()*moves.length)];
+
+    chosen = moves[
+      Math.floor(Math.random()*moves.length)
+    ];
+
   } else {
+
     const depth = level === "hard" ? 2 : 1;
+
     let best = -Infinity;
     let candidates = [];
 
     for (const m of moves) {
+
       const copy = new Chess(game.fen());
 
       copy.move({
@@ -672,42 +930,69 @@ function aiMove() {
         promotion:"q"
       });
 
-      const score = minimax(copy,depth,-Infinity,Infinity);
+      const score = minimax(
+        copy,
+        depth,
+        -Infinity,
+        Infinity
+      );
 
       if (score > best) {
+
         best = score;
         candidates = [m];
+
       } else if (score === best) {
+
         candidates.push(m);
+
       }
+
     }
 
-    chosen = candidates[Math.floor(Math.random()*candidates.length)];
+    chosen = candidates[
+      Math.floor(Math.random()*candidates.length)
+    ];
+
   }
 
   busy = false;
+
   if (chosen) play(chosen);
+
 }
 
+/* RESET */
+
 function restart() {
+
   game.reset();
+
   selected = null;
   legal = [];
   last = null;
   busy = false;
+
   render();
+
   speak("Pertandingan baru dimulai. Bersiaplah!");
+
 }
 
 document.getElementById("restart").onclick = restart;
 document.getElementById("start").onclick = restart;
 
 document.getElementById("flip").onclick = () => {
+
   flipped = !flipped;
   render();
+
 };
 
+/* UNDO */
+
 document.getElementById("undo").onclick = () => {
+
   if (busy || !game.history().length) return;
 
   game.undo();
@@ -717,13 +1002,16 @@ document.getElementById("undo").onclick = () => {
     game.turn() === "b" &&
     game.history().length
   ) {
+
     game.undo();
+
   }
 
   selected = null;
   legal = [];
 
   const history = game.history({verbose:true});
+
   const previous = history[history.length-1];
 
   last = previous
@@ -731,13 +1019,17 @@ document.getElementById("undo").onclick = () => {
     : null;
 
   render();
+
   speak("Silakan pikirkan langkahmu kembali.");
+
 };
 
 document.getElementById("mode").onchange = restart;
 
 render();
+
 speak("Selamat datang di Royal Chess!");
+
 </script>
 
 </body>
