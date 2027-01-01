@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,352 +10,324 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap');
 
 :root {
-  --gold: #d9b45b;
-  --gold-light: #f5dc91;
-  --panel: rgba(17,17,24,.94);
+  --gold:#d9b45b;
+  --gold-light:#f5dc91;
+  --panel:rgba(17,17,24,.94);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing:border-box; margin:0; padding:0; }
 
 body {
-  min-height: 100vh;
-  padding: 16px;
-  color: #eee8d9;
-  background: #101014;
-  font-family: Poppins, sans-serif;
+  min-height:100vh;
+  padding:16px;
+  color:#eee8d9;
+  background:#101014;
+  font-family:Poppins,sans-serif;
 }
 
 .background {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  overflow:hidden;
   background:
-    linear-gradient(rgba(8,8,14,.79),rgba(8,8,14,.94)),
-    url("./assets/king-portrait.png") center 30% / cover no-repeat;
+    linear-gradient(rgba(8,8,14,.82),rgba(8,8,14,.96)),
+    radial-gradient(ellipse at center,#55401d,#101014 75%);
+}
+
+.background::before {
+  content:"♛";
+  position:absolute;
+  left:50%;
+  top:40%;
+  transform:translate(-50%,-50%);
+  font-size:min(90vw,700px);
+  color:#d9b45b;
+  opacity:.07;
 }
 
 .background::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse,transparent,rgba(0,0,0,.5));
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse,transparent,rgba(0,0,0,.6));
 }
 
 header {
-  max-width: 1100px;
-  margin: 0 auto 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  max-width:1100px;
+  margin:0 auto 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
 
 .brand small {
-  color: var(--gold);
-  letter-spacing: 4px;
-  font-weight: 700;
-  font-size: 11px;
+  color:var(--gold);
+  letter-spacing:4px;
+  font-weight:700;
+  font-size:11px;
 }
 
 h1 {
-  font-family: Cinzel, serif;
-  font-size: clamp(22px,5vw,38px);
+  font-family:Cinzel,serif;
+  font-size:clamp(22px,5vw,38px);
 }
 
-h1 span {
-  color: var(--gold);
-}
+h1 span { color:var(--gold); }
 
 #turn {
-  padding: 10px 15px;
-  border: 1px solid #b99a52;
-  border-radius: 30px;
-  background: #17151a;
-  color: var(--gold-light);
-  font-size: 12px;
-  white-space: nowrap;
+  padding:10px 15px;
+  border:1px solid #b99a52;
+  border-radius:30px;
+  background:#17151a;
+  color:var(--gold-light);
+  font-size:12px;
+  white-space:nowrap;
 }
 
 main {
-  max-width: 1100px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0,1.2fr) minmax(250px,.8fr);
-  gap: 22px;
-  align-items: start;
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);
+  gap:22px;
+  align-items:start;
 }
 
 .panel {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid #66512c;
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: 0 12px 35px #0008;
+  min-width:0;
+  padding:16px;
+  border:1px solid #66512c;
+  border-radius:16px;
+  background:var(--panel);
+  box-shadow:0 12px 35px #0008;
 }
 
 .section-title {
-  margin-bottom: 14px;
-  color: var(--gold-light);
-  font-family: Cinzel, serif;
-  font-size: 17px;
+  margin-bottom:14px;
+  color:var(--gold-light);
+  font-family:Cinzel,serif;
+  font-size:17px;
 }
 
 .board-wrap {
-  width: 100%;
-  max-width: 620px;
-  margin: auto;
-  padding: 8px;
-  border: 2px solid #b18c43;
-  border-radius: 8px;
-  background: #17130e;
+  width:100%;
+  max-width:620px;
+  margin:auto;
+  padding:8px;
+  border:2px solid #b18c43;
+  border-radius:8px;
+  background:#17130e;
 }
 
-/* PAPAN: WAJIB PERSEGI */
 #board {
-  display: grid;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-
-  gap: 0;
-  overflow: hidden;
+  display:grid;
+  width:100%;
+  aspect-ratio:1/1;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(8,minmax(0,1fr));
+  gap:0;
+  overflow:hidden;
 }
 
-/* SETIAP KOTAK SAMA BESAR */
 .square {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+  position:relative;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
 }
 
-.light {
-  background: #eadbb7;
-}
-
-.dark {
-  background: #76502f;
-}
-
-.square.selected {
-  background: #d4ae4b;
-}
+.light { background:#eadbb7; }
+.dark { background:#76502f; }
+.square.selected { background:#d4ae4b; }
 
 .square.last {
-  box-shadow: inset 0 0 0 100px #eacb5950;
+  box-shadow:inset 0 0 0 100px #eacb5950;
 }
 
 .square.hint::after {
-  content: "";
-  width: 23%;
-  height: 23%;
-  border-radius: 50%;
-  background: #24201988;
-  position: absolute;
-  pointer-events: none;
+  content:"";
+  width:23%;
+  height:23%;
+  border-radius:50%;
+  background:#24201988;
+  position:absolute;
+  pointer-events:none;
 }
 
 .square.capture::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 3px solid #c33a2b;
-  border-radius: 50%;
-  pointer-events: none;
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:3px solid #c33a2b;
+  border-radius:50%;
+  pointer-events:none;
 }
 
 .piece {
-  position: relative;
-  z-index: 2;
-  font-family: "DejaVu Sans", serif;
-  font-size: clamp(25px,6.5vw,62px);
-  line-height: 1;
-  pointer-events: none;
+  position:relative;
+  z-index:2;
+  font-family:"DejaVu Sans",serif;
+  font-size:clamp(25px,6.5vw,62px);
+  line-height:1;
+  pointer-events:none;
 }
 
 .white-piece {
-  color: #ffe19a;
-  -webkit-text-stroke: 1px #805619;
-  text-shadow: 1px 3px 2px #49300b, 0 4px 8px #0008;
+  color:#ffe19a;
+  -webkit-text-stroke:1px #805619;
+  text-shadow:1px 3px 2px #49300b,0 4px 8px #0008;
 }
 
 .black-piece {
-  color: #17171a;
-  -webkit-text-stroke: 1px #b9a77e;
-  text-shadow: 1px 3px 2px #000, 0 4px 8px #0009;
+  color:#17171a;
+  -webkit-text-stroke:1px #b9a77e;
+  text-shadow:1px 3px 2px #000,0 4px 8px #0009;
 }
 
 .controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
 }
 
-button, select {
-  font: inherit;
-}
+button,select { font:inherit; }
 
 button {
-  padding: 10px 13px;
-  border: 1px solid #a98a49;
-  border-radius: 9px;
-  color: var(--gold-light);
-  background: #282218;
-  cursor: pointer;
+  padding:10px 13px;
+  border:1px solid #a98a49;
+  border-radius:9px;
+  color:var(--gold-light);
+  background:#282218;
+  cursor:pointer;
 }
 
-button:active {
-  transform: scale(.97);
-}
+button:active { transform:scale(.97); }
 
 button.primary {
-  color: white;
-  font-weight: 700;
-  background: linear-gradient(135deg,#b9954d,#765522);
+  color:white;
+  font-weight:700;
+  background:linear-gradient(135deg,#b9954d,#765522);
 }
 
 .king-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 14px;
-  border: 1px solid #786033;
-  border-radius: 12px;
-  background: rgba(25,23,27,.96);
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px;
+  border:1px solid #786033;
+  border-radius:12px;
+  background:rgba(25,23,27,.96);
 }
 
 .king-icon {
-  flex: 0 0 55px;
-  height: 55px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #a98a49;
-  border-radius: 50%;
-  color: var(--gold-light);
-  font-size: 32px;
+  flex:0 0 75px;
+  width:75px;
+  height:75px;
+  overflow:hidden;
+  border:2px solid #b99a52;
+  border-radius:50%;
+  background:radial-gradient(circle,#55401d,#151515);
+}
+
+.king-icon svg {
+  width:100%;
+  height:100%;
+  display:block;
 }
 
 .king-name {
-  color: var(--gold-light);
-  font-family: Cinzel, serif;
-  font-weight: 700;
-  letter-spacing: 2px;
-  font-size: 13px;
+  color:var(--gold-light);
+  font-family:Cinzel,serif;
+  font-weight:700;
+  letter-spacing:2px;
+  font-size:13px;
 }
 
 #message {
-  margin-top: 8px;
-  color: #ddd4c2;
-  font-size: 13px;
-  line-height: 1.6;
+  margin-top:8px;
+  color:#ddd4c2;
+  font-size:13px;
+  line-height:1.6;
 }
 
 .mouth {
-  display: inline-block;
-  width: 9px;
-  height: 2px;
-  margin-left: 5px;
-  vertical-align: middle;
-  border-radius: 50%;
-  background: #d9b45b;
+  display:inline-block;
+  width:9px;
+  height:2px;
+  margin-left:5px;
+  vertical-align:middle;
+  border-radius:50%;
+  background:#d9b45b;
 }
 
 .mouth.talking {
-  animation: talk .18s infinite alternate;
+  animation:talk .18s infinite alternate;
 }
 
 @keyframes talk {
-  from { height: 2px; }
-  to { height: 9px; }
+  from { height:2px; }
+  to { height:9px; }
 }
 
-.settings {
-  margin-top: 18px;
-}
+.settings { margin-top:18px; }
 
 .settings label {
-  display: block;
-  margin: 12px 0 6px;
-  color: #cfc4ad;
-  font-size: 12px;
+  display:block;
+  margin:12px 0 6px;
+  color:#cfc4ad;
+  font-size:12px;
 }
 
 .settings select {
-  width: 100%;
-  padding: 11px;
-  border: 1px solid #65502d;
-  border-radius: 8px;
-  color: white;
-  background: #24232a;
+  width:100%;
+  padding:11px;
+  border:1px solid #65502d;
+  border-radius:8px;
+  color:white;
+  background:#24232a;
 }
 
 .settings .primary {
-  width: 100%;
-  margin-top: 16px;
+  width:100%;
+  margin-top:16px;
 }
 
 footer {
-  margin: 30px auto 12px;
-  color: #a28b5c;
-  font-family: Cinzel, serif;
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-align: center;
+  margin:30px auto 12px;
+  color:#a28b5c;
+  font-family:Cinzel,serif;
+  font-size:10px;
+  letter-spacing:3px;
+  text-align:center;
 }
 
 @media(max-width:750px) {
-  body {
-    padding: 12px;
-  }
-
+  body { padding:12px; }
   main {
-    grid-template-columns: minmax(0,1fr);
-    gap: 18px;
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
   }
-
-  header {
-    margin-bottom: 17px;
-  }
-
+  header { margin-bottom:17px; }
   .brand small {
-    font-size: 9px;
-    letter-spacing: 2px;
+    font-size:9px;
+    letter-spacing:2px;
   }
-
-  h1 {
-    font-size: 23px;
-  }
-
+  h1 { font-size:23px; }
   #turn {
-    padding: 9px;
-    font-size: 10px;
+    padding:9px;
+    font-size:10px;
   }
-
-  .panel {
-    padding: 12px;
-  }
-
-  .piece {
-    font-size: clamp(24px,8.5vw,48px);
-  }
+  .panel { padding:12px; }
+  .piece { font-size:clamp(24px,8.5vw,48px); }
 }
 </style>
 </head>
@@ -392,12 +363,39 @@ footer {
 <aside class="panel">
 
   <div class="king-card">
-    <div class="king-icon">♛</div>
+
+    <div class="king-icon">
+      <!-- Ilustrasi raja tertanam langsung dalam HTML -->
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldKing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff1a9"/>
+            <stop offset="45%" stop-color="#d9b45b"/>
+            <stop offset="100%" stop-color="#77501a"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="49" fill="#17130e"/>
+        <path d="M20 36 L12 14 L34 27 L50 5 L66 27 L88 14 L80 36 Z"
+          fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
+        <circle cx="12" cy="14" r="4" fill="#fff1a9"/>
+        <circle cx="50" cy="5" r="4" fill="#fff1a9"/>
+        <circle cx="88" cy="14" r="4" fill="#fff1a9"/>
+        <path d="M27 38 Q50 29 73 38 L70 59 Q50 76 30 59 Z"
+          fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
+        <path d="M32 44 Q50 38 68 44" fill="none" stroke="#72501c" stroke-width="2"/>
+        <path d="M35 49 L45 49 M55 49 L65 49" stroke="#281b0c" stroke-width="3" stroke-linecap="round"/>
+        <path d="M44 59 Q50 63 56 59" fill="none" stroke="#281b0c" stroke-width="2"/>
+        <path d="M25 67 L75 67 L82 83 L18 83 Z" fill="url(#goldKing)" stroke="#f5dc91" stroke-width="2"/>
+        <path d="M15 85 L85 85 L90 95 L10 95 Z" fill="#b58a38" stroke="#f5dc91" stroke-width="2"/>
+      </svg>
+    </div>
+
     <div>
       <div class="king-name">RAJA ARENA</div>
       <p id="message">Selamat datang! Buktikan kemampuanmu!</p>
       <span class="mouth" id="mouth"></span>
     </div>
+
   </div>
 
   <div class="settings">
@@ -452,10 +450,9 @@ function speak(text) {
   message.textContent = text;
   mouth.classList.add("talking");
   clearTimeout(speak.timer);
-
   speak.timer = setTimeout(
     () => mouth.classList.remove("talking"),
-    Math.min(3500,text.length * 55)
+    Math.min(3500,text.length*55)
   );
 }
 
@@ -466,9 +463,7 @@ function render() {
     ? [1,2,3,4,5,6,7,8]
     : [8,7,6,5,4,3,2,1];
 
-  const columns = flipped
-    ? [...files].reverse()
-    : files;
+  const columns = flipped ? [...files].reverse() : files;
 
   for (const rank of ranks) {
     for (const file of columns) {
@@ -492,7 +487,6 @@ function render() {
         const span = document.createElement("span");
         span.className = "piece " +
           (piece.color === "w" ? "white-piece" : "black-piece");
-
         span.textContent = symbols[piece.color + piece.type];
         square.appendChild(span);
       }
@@ -500,13 +494,10 @@ function render() {
       const hint = legal.find(m => m.to === name);
 
       if (hint) {
-        square.classList.add(
-          hint.captured ? "capture" : "hint"
-        );
+        square.classList.add(hint.captured ? "capture" : "hint");
       }
 
       square.addEventListener("click", () => choose(name));
-
       board.appendChild(square);
     }
   }
@@ -534,7 +525,6 @@ function choose(name) {
 
   if (selected) {
     const move = legal.find(m => m.to === name);
-
     if (move) {
       play(move);
       return;
@@ -546,8 +536,8 @@ function choose(name) {
   if (piece && piece.color === game.turn()) {
     selected = name;
     legal = game.moves({
-      square: name,
-      verbose: true
+      square:name,
+      verbose:true
     });
   } else {
     selected = null;
@@ -559,18 +549,14 @@ function choose(name) {
 
 function play(move) {
   const result = game.move({
-    from: move.from,
-    to: move.to,
-    promotion: "q"
+    from:move.from,
+    to:move.to,
+    promotion:"q"
   });
 
   if (!result) return;
 
-  last = {
-    from: result.from,
-    to: result.to
-  };
-
+  last = {from:result.from,to:result.to};
   selected = null;
   legal = [];
 
@@ -626,7 +612,6 @@ function minimax(g,depth,alpha,beta) {
     if (g.isCheckmate()) {
       return g.turn() === "b" ? -100000 : 100000;
     }
-
     return evaluate(g);
   }
 
@@ -672,7 +657,7 @@ function aiMove() {
   let chosen;
 
   if (level === "easy") {
-    chosen = moves[Math.floor(Math.random() * moves.length)];
+    chosen = moves[Math.floor(Math.random()*moves.length)];
   } else {
     const depth = level === "hard" ? 2 : 1;
     let best = -Infinity;
@@ -697,13 +682,10 @@ function aiMove() {
       }
     }
 
-    chosen = candidates[
-      Math.floor(Math.random() * candidates.length)
-    ];
+    chosen = candidates[Math.floor(Math.random()*candidates.length)];
   }
 
   busy = false;
-
   if (chosen) play(chosen);
 }
 
@@ -713,7 +695,6 @@ function restart() {
   legal = [];
   last = null;
   busy = false;
-
   render();
   speak("Pertandingan baru dimulai. Bersiaplah!");
 }
